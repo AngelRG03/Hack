@@ -1,0 +1,20 @@
+# Configuración de AWS SAM. Cambia la región si tu modelo de Bedrock está en otra.
+version = 0.1
+
+[default.global.parameters]
+stack_name = "teamflow-ai"
+
+[default.build.parameters]
+cached = true
+parallel = true
+
+[default.deploy.parameters]
+region = "us-east-2"
+capabilities = "CAPABILITY_IAM"
+resolve_s3 = true
+confirm_changeset = false
+fail_on_empty_changeset = false
+parameter_overrides = "LlmMode=bedrock BedrockModelId=amazon.nova-lite-v1:0"
+
+[default.sync.parameters]
+watch = true

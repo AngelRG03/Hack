@@ -1,0 +1,21 @@
+# AWS Amplify Hosting (monorepo). En la consola de Amplify define:
+#   AMPLIFY_MONOREPO_APP_ROOT = frontend
+#   VITE_API_URL              = <salida ApiUrl de `sam deploy`>
+version: 1
+applications:
+  - appRoot: frontend
+    frontend:
+      phases:
+        preBuild:
+          commands:
+            - npm ci
+        build:
+          commands:
+            - npm run build
+      artifacts:
+        baseDirectory: dist
+        files:
+          - "**/*"
+      cache:
+        paths:
+          - node_modules/**/*

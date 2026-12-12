@@ -1,0 +1,6 @@
+-r requirements.txt
+uvicorn[standard]==0.34.2
+pytest==8.3.5
+httpx==0.28.1
+moto[dynamodb,s3]==5.1.4
+reportlab==4.4.0

@@ -1,0 +1,21 @@
+{
+  "_nota": "Etiquetas manuales para medir la extracción. Cada tarea esperada se identifica por palabras clave que deben aparecer en el título extraído.",
+  "documentos": [
+    {
+      "archivo": "novatech_solicitud.txt",
+      "tareas": [
+        {"claves": ["propuesta"], "fecha": "2026-12-18"},
+        {"claves": ["licencias"], "fecha": null},
+        {"claves": ["especificaciones"], "fecha": null}
+      ]
+    },
+    {
+      "archivo": "novatech_capacitacion.txt",
+      "tareas": [
+        {"claves": ["capacitación"], "fecha": "2026-12-15"},
+        {"claves": ["entorno de pruebas"], "fecha": null},
+        {"claves": ["factura"], "fecha": null}
+      ]
+    }
+  ]
+}

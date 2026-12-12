@@ -1,0 +1,181 @@
+AWSTemplateFormatVersion: "2010-09-09"
+Transform: AWS::Serverless-2016-10-31
+Description: >
+  TEAMFLOW AI — backend serverless: API Gateway (HTTP API) + Lambda (FastAPI) +
+  Amazon Bedrock + S3 privado + DynamoDB (tabla única). Hackathon MVP.
+
+Parameters:
+  LlmMode:
+    Type: String
+    Default: bedrock
+    AllowedValues: [bedrock, fallback]
+    Description: "bedrock = Amazon Bedrock; fallback = extractor determinista de respaldo"
+  BedrockModelId:
+    Type: String
+    Default: amazon.nova-lite-v1:0
+    Description: >
+      ID del modelo o perfil de inferencia de Bedrock habilitado en la cuenta y región
+      (debe soportar Converse + tool use). Ej.: us.amazon.nova-lite-v1:0, us.amazon.nova-pro-v1:0,
+      us.anthropic.claude-3-5-haiku-20241022-v1:0
+  DemoAccessCode:
+    Type: String
+    Default: ""
+    NoEcho: true
+    Description: "Código de acceso para la demo (vacío = sin código). Se envía en la cabecera X-Demo-Key."
+  AllowedOrigin:
+    Type: String
+    Default: "*"
+    Description: "Origen permitido por CORS (URL de Amplify, p. ej. https://main.d123.amplifyapp.com)"
+  BudgetEmail:
+    Type: String
+    Default: ""
+    Description: "Correo para alertas de presupuesto mensual (vacío = no crear presupuesto)"
+  BudgetLimitUsd:
+    Type: Number
+    Default: 10
+
+Conditions:
+  CreateBudget: !Not [!Equals [!Ref BudgetEmail, ""]]
+
+Globals:
+  Function:
+    Runtime: python3.12
+    Architectures: [x86_64]
+    MemorySize: 1024
+    Timeout: 29 # API Gateway HTTP API corta a los 30 s
+    Tracing: Active
+
+Resources:
+  # ---------------------------------------------------------------- Datos
+  TeamflowTable:
+    Type: AWS::DynamoDB::Table
+    Properties:
+      BillingMode: PAY_PER_REQUEST
+      AttributeDefinitions:
+        - { AttributeName: PK, AttributeType: S }
+        - { AttributeName: SK, AttributeType: S }
+      KeySchema:
+        - { AttributeName: PK, KeyType: HASH }
+        - { AttributeName: SK, KeyType: RANGE }
+      SSESpecification: { SSEEnabled: true }
+
+  DocumentsBucket:
+    Type: AWS::S3::Bucket
+    Properties:
+      PublicAccessBlockConfiguration:
+        BlockPublicAcls: true
+        BlockPublicPolicy: true
+        IgnorePublicAcls: true
+        RestrictPublicBuckets: true
+      OwnershipControls:
+        Rules: [{ ObjectOwnership: BucketOwnerEnforced }]
+      BucketEncryption:
+        ServerSideEncryptionConfiguration:
+          - ServerSideEncryptionByDefault: { SSEAlgorithm: AES256 }
+      LifecycleConfiguration:
+        Rules:
+          - Id: expirar-documentos-demo
+            Status: Enabled
+            ExpirationInDays: 30
+      CorsConfiguration:
+        CorsRules:
+          - AllowedMethods: [POST, GET]
+            AllowedOrigins: [!Ref AllowedOrigin]
+            AllowedHeaders: ["*"]
+            MaxAge: 3000
+
+  DocumentsBucketPolicy:
+    Type: AWS::S3::BucketPolicy
+    Properties:
+      Bucket: !Ref DocumentsBucket
+      PolicyDocument:
+        Statement:
+          - Sid: SoloHTTPS
+            Effect: Deny
+            Principal: "*"
+            Action: "s3:*"
+            Resource:
+              - !GetAtt DocumentsBucket.Arn
+              - !Sub "${DocumentsBucket.Arn}/*"
+            Condition:
+              Bool: { "aws:SecureTransport": "false" }
+
+  # ------------------------------------------------------------------ API
+  HttpApi:
+    Type: AWS::Serverless::HttpApi
+    Properties:
+      DefaultRouteSettings:
+        ThrottlingBurstLimit: 20
+        ThrottlingRateLimit: 10
+
+  ApiFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      Description: TEAMFLOW AI API (FastAPI + Mangum)
+      CodeUri: backend/
+      Handler: app.handler.handler
+      Environment:
+        Variables:
+          STORAGE_MODE: dynamodb
+          TABLE_NAME: !Ref TeamflowTable
+          BUCKET_NAME: !Ref DocumentsBucket
+          LLM_MODE: !Ref LlmMode
+          BEDROCK_MODEL_ID: !Ref BedrockModelId
+          DEMO_ACCESS_CODE: !Ref DemoAccessCode
+          CORS_ORIGINS: !Ref AllowedOrigin
+          TENANT_ID: demo
+          TZ_NAME: America/Mexico_City
+          SEED_DEMO: "true"
+      Policies:
+        # Mínimo privilegio: solo las acciones que usa el backend.
+        - Statement:
+            - Sid: TablaTeamflow
+              Effect: Allow
+              Action: [dynamodb:GetItem, dynamodb:PutItem, dynamodb:UpdateItem, dynamodb:Query]
+              Resource: !GetAtt TeamflowTable.Arn
+            - Sid: DocumentosS3
+              Effect: Allow
+              Action: [s3:GetObject, s3:PutObject]
+              Resource: !Sub "${DocumentsBucket.Arn}/*"
+            - Sid: InvocarBedrock
+              Effect: Allow
+              Action: [bedrock:InvokeModel]
+              Resource:
+                - "arn:aws:bedrock:*::foundation-model/*"
+                - !Sub "arn:aws:bedrock:*:${AWS::AccountId}:inference-profile/*"
+      Events:
+        Root:
+          Type: HttpApi
+          Properties: { ApiId: !Ref HttpApi, Path: /, Method: ANY }
+        Proxy:
+          Type: HttpApi
+          Properties: { ApiId: !Ref HttpApi, Path: "/{proxy+}", Method: ANY }
+
+  ApiFunctionLogs:
+    Type: AWS::Logs::LogGroup
+    Properties:
+      LogGroupName: !Sub "/aws/lambda/${ApiFunction}"
+      RetentionInDays: 14
+
+  # ---------------------------------------------------------- Costos
+  MonthlyBudget:
+    Type: AWS::Budgets::Budget
+    Condition: CreateBudget
+    Properties:
+      Budget:
+        BudgetName: !Sub "${AWS::StackName}-mensual"
+        BudgetType: COST
+        TimeUnit: MONTHLY
+        BudgetLimit: { Amount: !Ref BudgetLimitUsd, Unit: USD }
+      NotificationsWithSubscribers:
+        - Notification: { NotificationType: ACTUAL, ComparisonOperator: GREATER_THAN, Threshold: 80 }
+          Subscribers: [{ SubscriptionType: EMAIL, Address: !Ref BudgetEmail }]
+
+Outputs:
+  ApiUrl:
+    Description: URL base de la API (usar como VITE_API_URL en el frontend)
+    Value: !Sub "https://${HttpApi}.execute-api.${AWS::Region}.amazonaws.com"
+  BucketName:
+    Value: !Ref DocumentsBucket
+  TableName:
+    Value: !Ref TeamflowTable

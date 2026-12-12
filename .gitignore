@@ -1,0 +1,28 @@
+# Python
+__pycache__/
+*.pyc
+.venv/
+.pytest_cache/
+backend/.env
+
+# AWS SAM
+.aws-sam/
+samconfig.local.toml
+
+# Node / Vite
+node_modules/
+frontend/dist/
+frontend/.env.local
+*.zip
+
+# Sistema
+.DS_Store
+.env
+*.tsbuildinfo
+
+# build local
+.build/
+template.build.yaml
+packaged.yaml
+.api-url
+.amplify-app-id

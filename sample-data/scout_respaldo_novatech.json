@@ -1,0 +1,48 @@
+{
+  "summary": "Solicitud de propuesta para NovaTech Solutions. Se identificaron 3 acciones: Preparar propuesta comercial para implementar el servicio de soporte técnico; Cotizar 30 licencias; Confirmar las especificaciones.",
+  "reference_date": "2026-12-07",
+  "tasks": [
+    {
+      "ref": "T1",
+      "title": "Preparar propuesta comercial para implementar el servicio de soporte técnico",
+      "description": "Necesitamos una propuesta comercial para implementar el servicio de soporte técnico. La propuesta debe incluir alcance, cronograma y costos.",
+      "due_date": "2026-12-18",
+      "due_date_text": "18 de diciembre de 2026",
+      "priority": "MEDIUM",
+      "suggested_role": "Comercial",
+      "evidence": "Necesitamos una propuesta comercial para implementar el servicio de soporte técnico. La propuesta debe incluir alcance, cronograma y costos. El equipo solicita recibir la propuesta el viernes 18 de diciembre de 2026.",
+      "depends_on": [
+        "T3"
+      ],
+      "confidence": 0.6
+    },
+    {
+      "ref": "T2",
+      "title": "Cotizar 30 licencias",
+      "description": "También necesitamos una cotización para 30 licencias.",
+      "due_date": null,
+      "due_date_text": null,
+      "priority": "MEDIUM",
+      "suggested_role": "Comercial",
+      "evidence": "También necesitamos una cotización para 30 licencias.",
+      "depends_on": [],
+      "confidence": 0.6
+    },
+    {
+      "ref": "T3",
+      "title": "Confirmar las especificaciones",
+      "description": "Antes de enviarla, el área técnica debe confirmar las especificaciones.",
+      "due_date": null,
+      "due_date_text": null,
+      "priority": "HIGH",
+      "suggested_role": "Técnico",
+      "evidence": "Antes de enviarla, el área técnica debe confirmar las especificaciones.",
+      "depends_on": [],
+      "confidence": 0.6
+    }
+  ],
+  "missing_information": [
+    "No se especifica fecha para «Cotizar 30 licencias».",
+    "No se especifica fecha para «Confirmar las especificaciones»."
+  ]
+}
