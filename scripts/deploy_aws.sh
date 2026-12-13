@@ -86,7 +86,7 @@ with zipfile.ZipFile('frontend-dist.zip', 'w', zipfile.ZIP_DEFLATED) as z:
     [[ "$S" == SUCCEED || "$S" == FAILED ]] && break; sleep 5
   done
   echo ">> Frontend ($S): https://main.$APP_ID.amplifyapp.com"
-  [[ -z "$ORIGIN" ]] && echo "   Ejecuta de nuevo 'backend' para cerrar CORS a ese dominio."
+  if [[ -z "$ORIGIN" ]]; then echo "   Ejecuta de nuevo 'backend' para cerrar CORS a ese dominio."; fi
 }
 
 case "$WHAT" in

@@ -1,7 +1,7 @@
 import { Activity as ActivityIcon, Bot, Check, FileText, Pencil, X } from "lucide-react";
 import { api } from "../api";
 import { useApp } from "../AppContext";
-import { ACTION_LABEL, Empty, formatDateTime, PageHeader, Spinner, TASK_LABEL, useLoad } from "../components/ui";
+import { ACTION_LABEL, Empty, formatDateTime, PageHeader, Skeleton, TASK_LABEL, useLoad } from "../components/ui";
 import type { EventItem } from "../types";
 
 function icon(action: string) {
@@ -61,9 +61,9 @@ export default function Activity() {
   const { data, loading, error } = useLoad(() => (projectId ? api.events(projectId) : Promise.resolve([])), [projectId]);
   return (
     <>
-      <PageHeader title="Activity Log" subtitle="Trazabilidad: quién procesó, aprobó, rechazó o movió cada elemento y cuándo." />
+      <PageHeader title="Actividad" subtitle="Trazabilidad: quién procesó, aprobó, rechazó o movió cada elemento y cuándo." />
       {error && <p className="error-text">{error}</p>}
-      {loading && !data ? <Spinner label="Cargando…" /> : (
+      {loading && !data ? <div className="panel stack" role="status" aria-label="Cargando actividad"><Skeleton h={40} /><Skeleton h={40} /><Skeleton h={40} /></div> : (
         <div className="panel">
           {data && data.length ? <ActivityList events={data} /> : <Empty icon={<ActivityIcon />} title="Sin actividad todavía" />}
         </div>

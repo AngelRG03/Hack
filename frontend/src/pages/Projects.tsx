@@ -31,7 +31,7 @@ export default function Projects() {
 
   return (
     <>
-      <PageHeader title="Projects" subtitle="Crea o selecciona el proyecto al que pertenecen las solicitudes." />
+      <PageHeader title="Proyectos" subtitle="Crea o selecciona el proyecto al que pertenecen las solicitudes." />
       <section className="panel">
         <div className="panel-head"><h2>Nuevo proyecto</h2></div>
         <div className="row gap wrap">

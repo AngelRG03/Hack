@@ -4,7 +4,7 @@ import { Check, CheckSquare, FileText, GitBranch, Pencil, ShieldCheck, ShieldQue
 import { api } from "../api";
 import { useApp } from "../AppContext";
 import {
-  Badge, Empty, formatDate, formatDateTime, PageHeader, PRIORITY_LABEL, PROPOSAL_LABEL, Spinner, useLoad,
+  Badge, Empty, formatDate, formatDateTime, PageHeader, PRIORITY_LABEL, PROPOSAL_LABEL, SkeletonCards, useLoad,
 } from "../components/ui";
 import type { Priority, Proposal } from "../types";
 
@@ -33,7 +33,7 @@ export default function Approvals() {
 
   return (
     <>
-      <PageHeader title="Approvals" subtitle="Cada propuesta muestra su evidencia y origen. Solo la aprobación humana la convierte en tarea oficial." />
+      <PageHeader title="Aprobaciones" subtitle="Cada propuesta muestra su evidencia y origen. Solo la aprobación humana la convierte en tarea oficial." />
       <div className="tabs">
         {(["PENDING_APPROVAL", "APPROVED", "REJECTED", "ALL"] as Filter[]).map((f) => (
           <button key={f} className={filter === f ? "active" : ""} onClick={() => setFilter(f)}>
@@ -42,7 +42,7 @@ export default function Approvals() {
         ))}
       </div>
       {error && <p className="error-text">{error}</p>}
-      {loading && !data && <Spinner label="Cargando propuestas…" />}
+      {loading && !data && <SkeletonCards count={3} h={300} label="Cargando propuestas" />}
       {data && shown.length === 0 && (
         <Empty icon={<CheckSquare />} title={filter === "PENDING_APPROVAL" ? "No hay propuestas por aprobar" : "Sin propuestas en esta vista"}>
           <Link to="/inbox" className="link">Sube una solicitud</Link> para que SCOUT genere propuestas.

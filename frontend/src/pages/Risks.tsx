@@ -1,7 +1,7 @@
 import { Lightbulb, ShieldAlert, ShieldCheck } from "lucide-react";
 import { api } from "../api";
 import { useApp } from "../AppContext";
-import { Badge, Empty, PageHeader, SEVERITY_LABEL, Spinner, useLoad } from "../components/ui";
+import { Badge, Empty, PageHeader, SEVERITY_LABEL, SkeletonCards, useLoad } from "../components/ui";
 
 const TYPE_LABEL: Record<string, string> = {
   OVERDUE: "Vencida",
@@ -24,10 +24,10 @@ export default function Risks() {
 
   return (
     <>
-      <PageHeader title="Risk Center"
+      <PageHeader title="Centro de riesgos"
         subtitle="GUARDIAN revisa fechas, estados y dependencias. Solo reporta un riesgo cuando hay evidencia que lo demuestra." />
       {error && <p className="error-text">{error}</p>}
-      {loading && !data && <Spinner label="GUARDIAN revisando el plan…" />}
+      {loading && !data && <SkeletonCards count={3} h={220} label="GUARDIAN revisando el plan" />}
       {data && risks.length === 0 && (
         <Empty icon={<ShieldCheck />} title="Sin riesgos detectados">
           No hay tareas vencidas, dependencias bloqueadas ni fechas en conflicto con la información disponible.

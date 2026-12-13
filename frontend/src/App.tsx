@@ -7,7 +7,7 @@ import Approvals from "./pages/Approvals";
 import Architecture from "./pages/Architecture";
 import Board from "./pages/Board";
 import InboxPage from "./pages/Inbox";
-import Login from "./pages/Login";
+import Landing from "./pages/Landing";
 import Overview from "./pages/Overview";
 import Projects from "./pages/Projects";
 import Risks from "./pages/Risks";
@@ -23,7 +23,7 @@ function hasSession(): boolean {
 export default function App() {
   const [logged, setLogged] = useState(hasSession);
 
-  if (!logged) return <Login onLogin={() => setLogged(true)} />;
+  if (!logged) return <Landing onLogin={() => setLogged(true)} />;
 
   return (
     <AppProvider onLogout={() => setLogged(false)}>

@@ -3,7 +3,7 @@ import { Link } from "react-router-dom";
 import { CalendarDays, FileText, GitBranch, KanbanSquare, UserRound } from "lucide-react";
 import { api } from "../api";
 import { useApp } from "../AppContext";
-import { Badge, Empty, formatDate, PageHeader, PRIORITY_LABEL, Spinner, TASK_LABEL, useLoad } from "../components/ui";
+import { Badge, Empty, formatDate, PageHeader, PRIORITY_LABEL, SkeletonCards, TASK_LABEL, useLoad } from "../components/ui";
 import type { Task, TaskStatus } from "../types";
 
 const COLUMNS: TaskStatus[] = ["TODO", "IN_PROGRESS", "BLOCKED", "DONE"];
@@ -33,12 +33,12 @@ export default function Board() {
 
   return (
     <>
-      <PageHeader title="Project Board" subtitle="Solo aparecen tareas aprobadas. Arrastra una tarjeta o usa el selector para cambiar su estado." />
+      <PageHeader title="Tablero" subtitle="Solo aparecen tareas aprobadas. Arrastra una tarjeta o usa el selector para cambiar su estado." />
       {error && <p className="error-text">{error}</p>}
-      {loading && !data && <Spinner label="Cargando tablero…" />}
+      {loading && !data && <SkeletonCards count={4} h={260} label="Cargando tablero" />}
       {data && data.length === 0 && (
         <Empty icon={<KanbanSquare />} title="El tablero está vacío">
-          Aprueba propuestas en <Link to="/approvals" className="link">Approvals</Link> para crear tareas.
+          Aprueba propuestas en <Link to="/approvals" className="link">Aprobaciones</Link> para crear tareas.
         </Empty>
       )}
       {data && data.length > 0 && (

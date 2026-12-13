@@ -51,9 +51,67 @@ export function formatDateTime(iso?: string | null): string {
 
 export function Spinner({ label }: { label?: string }) {
   return (
-    <span className="spinner">
+    <span className="spinner" role="status">
       <Loader2 size={16} className="spin" /> {label}
     </span>
+  );
+}
+
+/** Bloque de carga con brillo; úsalo en lugar de spinners para contenido con forma conocida. */
+export function Skeleton({ h = 16, w = "100%", r }: { h?: number; w?: number | string; r?: number }) {
+  return <span className="skeleton" style={{ display: "block", height: h, width: w, borderRadius: r }} aria-hidden="true" />;
+}
+
+export function SkeletonCards({ count = 3, h = 180, label = "Cargando…" }: { count?: number; h?: number; label?: string }) {
+  return (
+    <div className="cards" role="status" aria-label={label}>
+      {Array.from({ length: count }, (_, i) => <Skeleton key={i} h={h} r={20} />)}
+      <span className="sr-only">{label}</span>
+    </div>
+  );
+}
+
+/** Medidor de progreso (0–1). */
+export function Meter({ value, label }: { value: number | null; label: string }) {
+  const pct = value === null ? 0 : Math.round(Math.max(0, Math.min(1, value)) * 100);
+  return (
+    <div className={`meter ${value === null ? "empty-meter" : ""}`} role="progressbar" aria-label={label}
+      aria-valuemin={0} aria-valuemax={100} aria-valuenow={value === null ? undefined : pct}>
+      <span style={{ width: `${pct}%` }} />
+    </div>
+  );
+}
+
+export interface Segment { key: string; label: string; value: number; color: string; dark?: boolean }
+
+/** Barra segmentada (partes de un todo) con leyenda, tooltip y tabla accesible. */
+export function SegmentedBar({ segments, title, unit = "" }: { segments: Segment[]; title: string; unit?: string }) {
+  const total = segments.reduce((a, s) => a + s.value, 0);
+  const share = (v: number) => (total ? Math.round((v / total) * 100) : 0);
+  return (
+    <figure style={{ margin: 0 }}>
+      <div className="segbar" role="img"
+        aria-label={`${title}: ${segments.map((s) => `${s.label} ${s.value}${unit} (${share(s.value)}%)`).join(", ")}`}>
+        {total === 0 && <div className="seg" style={{ flex: 1, background: "var(--slate-soft)", animation: "none" }} />}
+        {segments.filter((s) => s.value > 0).map((s, i) => (
+          <div key={s.key} className={`seg ${s.dark ? "on-dark" : ""}`} tabIndex={0}
+            style={{ flex: s.value, background: s.color, animationDelay: `${i * 80}ms` }}>
+            {share(s.value) >= 14 && <span aria-hidden="true">{share(s.value)}%</span>}
+            <span className="tip" role="tooltip">{s.label}: {s.value}{unit} · {share(s.value)}%</span>
+          </div>
+        ))}
+      </div>
+      <figcaption className="legend">
+        {segments.map((s) => (
+          <span key={s.key}><i style={{ background: s.color }} />{s.label} <b>{s.value}</b></span>
+        ))}
+      </figcaption>
+      <table className="sr-only">
+        <caption>{title}</caption>
+        <thead><tr><th>Categoría</th><th>Cantidad</th><th>Porcentaje</th></tr></thead>
+        <tbody>{segments.map((s) => <tr key={s.key}><td>{s.label}</td><td>{s.value}</td><td>{share(s.value)}%</td></tr>)}</tbody>
+      </table>
+    </figure>
   );
 }
 

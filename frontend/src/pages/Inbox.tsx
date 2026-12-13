@@ -1,9 +1,9 @@
-import { useRef, useState } from "react";
-import { Link } from "react-router-dom";
+import { useEffect, useRef, useState } from "react";
+import { Link, useSearchParams } from "react-router-dom";
 import { AlertTriangle, ClipboardPaste, FileText, Sparkles, Upload } from "lucide-react";
 import { api, ApiError } from "../api";
 import { useApp } from "../AppContext";
-import { Badge, DOC_LABEL, Empty, formatDate, formatDateTime, PageHeader, Spinner, useLoad } from "../components/ui";
+import { Badge, DOC_LABEL, Empty, formatDate, formatDateTime, PageHeader, Skeleton, Spinner, useLoad } from "../components/ui";
 import type { DocumentItem, Proposal } from "../types";
 
 const SAMPLE = `Asunto: Solicitud de propuesta para NovaTech Solutions
@@ -16,7 +16,8 @@ const STAGES = ["Extrayendo texto", "SCOUT extrae compromisos", "PLANNER organiz
 export default function InboxPage() {
   const { projectId, notify, refreshProjects, config } = useApp();
   const docs = useLoad(() => (projectId ? api.documents(projectId) : Promise.resolve([])), [projectId]);
-  const [mode, setMode] = useState<"file" | "text">("file");
+  const [params] = useSearchParams();
+  const [mode, setMode] = useState<"file" | "text">(params.get("modo") === "texto" ? "text" : "file");
   const [text, setText] = useState("");
   const [title, setTitle] = useState("Solicitud de cliente");
   const [busy, setBusy] = useState<string | null>(null);
@@ -25,6 +26,7 @@ export default function InboxPage() {
   const [result, setResult] = useState<{ document: DocumentItem; proposals: Proposal[] } | null>(null);
   const [drag, setDrag] = useState(false);
   const fileRef = useRef<HTMLInputElement>(null);
+  useEffect(() => { if (params.get("modo") === "texto") setMode("text"); }, [params]);
   const maxMb = Math.round((config?.max_upload_bytes ?? 5242880) / 1048576);
 
   async function analyze(doc: DocumentItem, engine?: "bedrock" | "fallback") {
@@ -79,7 +81,7 @@ export default function InboxPage() {
 
   return (
     <>
-      <PageHeader title="Inbox" subtitle="Sube un PDF digital o pega el texto de una solicitud. SCOUT propone tareas con evidencia; nada se crea sin tu aprobación." />
+      <PageHeader title="Bandeja de entrada" subtitle="Sube un PDF digital o pega el texto de una solicitud. SCOUT propone tareas con evidencia; nada se crea sin tu aprobación." />
 
       <section className="panel">
         <div className="tabs">
@@ -110,7 +112,7 @@ export default function InboxPage() {
               <button className="ghost" onClick={() => { setText(SAMPLE); setTitle("Solicitud NovaTech"); }}>
                 <FileText size={15} /> Cargar ejemplo NovaTech
               </button>
-              <button className="primary" disabled={text.trim().length < 20 || !!busy} onClick={onText}>
+              <button className="ai" disabled={text.trim().length < 20 || !!busy} onClick={onText}>
                 <Sparkles size={15} /> Analizar
               </button>
             </div>
@@ -163,7 +165,7 @@ export default function InboxPage() {
 
       <section className="panel">
         <div className="panel-head"><h2>Documentos del proyecto</h2></div>
-        {docs.loading && !docs.data && <Spinner label="Cargando…" />}
+        {docs.loading && !docs.data && <div className="stack" role="status" aria-label="Cargando documentos"><Skeleton h={64} /><Skeleton h={64} /></div>}
         {docs.data && docs.data.length === 0 && <Empty title="Aún no hay documentos">Sube la primera solicitud del cliente.</Empty>}
         <ul className="doc-list">
           {(docs.data ?? []).map((d) => (
